@@ -3,7 +3,7 @@ import { Pause, Play } from 'lucide-react'
 import media from '../data/media.json'
 import { personal, theIdeaShots } from '../content'
 import { readBands, unlockFor } from '../lib/sound'
-import { tc } from '../lib/env'
+import { tc, useNarrow } from '../lib/env'
 import { useOpenFilm } from '../lib/viewer'
 
 const idea = personal.find((f) => f.slug === 'the-idea')!
@@ -77,6 +77,10 @@ export default function Sound() {
   const [near, setNear] = useState(false)
   const [lit, setLit] = useState(-1)
   const open = useOpenFilm()
+  // phones: the timeline is zoomed in and swipeable, and follows the playhead while playing
+  const zoomed = useNarrow()
+  const lanes = useRef<HTMLDivElement>(null)
+  const touchedAt = useRef(0)
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '60% 0px' })
@@ -104,6 +108,11 @@ export default function Sound() {
     const paint = () => {
       const t = v.currentTime
       if (head.current) head.current.style.left = `${(t / DUR) * 100}%`
+      const ln = lanes.current
+      if (zoomed && ln && !v.paused && performance.now() - touchedAt.current > 1800) {
+        const target = (t / DUR) * (ln.scrollWidth - 34) + 34 - ln.clientWidth * 0.45
+        ln.scrollLeft += (target - ln.scrollLeft) * 0.12
+      }
       if (tcRef.current) tcRef.current.textContent = tc(t, 30)
       let hit = -1
       CUTS.forEach((c, i) => {
@@ -126,7 +135,7 @@ export default function Sound() {
       v.removeEventListener('timeupdate', paint)
       v.removeEventListener('seeked', paint)
     }
-  }, [playing])
+  }, [playing, zoomed])
 
   const toggle = useCallback(() => {
     const v = video.current
@@ -202,7 +211,8 @@ export default function Sound() {
           </div>
 
           <div
-            className="cm-lanes"
+            ref={lanes}
+            className={`cm-lanes ${zoomed ? 'is-zoomed' : ''}`}
             role="slider"
             tabIndex={0}
             aria-label="Position in The Idea"
@@ -210,10 +220,13 @@ export default function Sound() {
             aria-valuemax={Math.round(DUR)}
             aria-valuenow={Math.round(video.current?.currentTime ?? 0)}
             onPointerDown={(e) => {
+              if (zoomed) return // phones: swipe scrolls the timeline, a tap seeks
               ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
               seekFromPointer(e.clientX)
             }}
-            onPointerMove={(e) => e.buttons && seekFromPointer(e.clientX)}
+            onPointerMove={(e) => !zoomed && e.buttons && seekFromPointer(e.clientX)}
+            onClick={(e) => zoomed && seekFromPointer(e.clientX)}
+            onTouchStart={() => (touchedAt.current = performance.now())}
             onKeyDown={(e) => {
               const v = video.current
               if (!v) return
@@ -227,6 +240,7 @@ export default function Sound() {
             data-cursor="scrub"
             data-cursor-label="Scrub"
           >
+            <div className="cm-zoom">
             <div className="cm-lane cm-lane--v">
               <span className="cm-label">V1</span>
               <div className="cm-shots">
@@ -251,7 +265,10 @@ export default function Sound() {
               ))}
               <span ref={head} className="cm-head" />
             </div>
+            </div>
           </div>
+
+          {zoomed && <p className="cm-hint">Swipe along the timeline. Tap anywhere on it to jump there.</p>}
 
           <div className="cm-foot">
             <p className="cm-stat">

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import media from '../data/media.json'
 import { allFilms } from '../content'
-import { closeFilm, openFilm, useOpenFilm } from '../lib/viewer'
+import { closeFilm, getStartAt, openFilm, useOpenFilm } from '../lib/viewer'
 import { unlockFor } from '../lib/sound'
 import { lockScroll } from '../lib/scroll'
 import { tc } from '../lib/env'
@@ -34,7 +34,7 @@ export default function Viewer() {
     unlockFor(v)
     v.muted = false
     setMuted(false)
-    v.currentTime = 0
+    v.currentTime = getStartAt()
     v.play().catch(() => {
       // no user gesture (e.g. opened from a link): start silently
       v.muted = true

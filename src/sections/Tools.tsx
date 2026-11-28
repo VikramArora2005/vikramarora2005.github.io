@@ -1,12 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tools } from '../content'
+import { gsap } from '../lib/scroll'
+import { MQ } from '../lib/env'
 
 // A small mixing desk. Each tool is a channel; the one you're on gets the fader.
 export default function Tools() {
   const [on, setOn] = useState(0)
   const t = tools[on]
+  const root = useRef<HTMLElement>(null)
+
+  // phones & tablets: channels slide up one after another as the desk scrolls in
+  useEffect(() => {
+    const mm = gsap.matchMedia(root)
+    mm.add(MQ.mobile, () => {
+      gsap.from('.strip', {
+        y: 60,
+        opacity: 0,
+        duration: 0.7,
+        ease: 'expo.out',
+        stagger: 0.06,
+        scrollTrigger: { trigger: '.desk-strips', start: 'top 85%', once: true },
+      })
+    })
+    return () => mm.revert()
+  }, [])
   return (
-    <section id="tools" className="tools" aria-labelledby="tools-title">
+    <section id="tools" ref={root} className="tools" aria-labelledby="tools-title">
       <div className="tools-head">
         <h2 id="tools-title" className="section-title">
           On the desk

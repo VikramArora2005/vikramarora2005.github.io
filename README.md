@@ -3,6 +3,21 @@
 React + TypeScript + Vite, GSAP ScrollTrigger + Lenis for scroll, Tailwind for utilities.
 All words and project data live in `src/content.ts`.
 
+## This branch: `portfolio-refinements` (draft — not live)
+
+The live site is the built files on `main` (GitHub Pages deploys from `main` only).
+This branch holds the source with the refinements below; pushing it does not deploy anything.
+
+- Email added to the contact section and footer — **`links.email` is a placeholder** (`your-email@example.com`) until the real address is set.
+- Menu / timeline label "For others" → "Work for others".
+- Beyond the frame: the Indian choir entry removed; Affinity and Western Choir kept.
+- Phones & tablets get their own animation set (via `gsap.matchMedia`), desktop unchanged:
+  hero scroll-out, sticky gel run, frame-dealing Loop strip with counter and tap-to-play-from-frame,
+  stacking title cards in The Idea, sticky "How I cut" passes, zoomed swipeable cut map,
+  in-row previews on touch for Work for others, mobile timeline bar with the time-on-site counter.
+
+To publish later: `npm run build`, then replace the contents of `main` with `dist/` (plus an empty `.nojekyll`).
+
 ## Run it
 
 ```bash
@@ -18,7 +33,7 @@ npm run build    # static site in dist/ — upload that folder to any static hos
 | What | Where |
 | --- | --- |
 | Titles, blurbs, roles, credits, tools, links | `src/content.ts` |
-| Email address (empty = hidden) | `links.email` in `src/content.ts` |
+| Email address (placeholder for now; empty = hidden) | `links.email` in `src/content.ts` |
 | Waveforms and cut points per film | `src/data/media.json` (measured from each film's audio and picture) |
 | Web copies of the films | `public/media/full/` (H.264, 720p, AAC 160k, faststart) |
 | Hover / hero loops | `public/media/loop/` (muted, short) |

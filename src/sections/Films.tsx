@@ -3,7 +3,7 @@ import { Play } from 'lucide-react'
 import LazyVideo from '../components/LazyVideo'
 import { personal, gelStills, loopFrames, type Film } from '../content'
 import { gsap, ScrollTrigger, scrollToY } from '../lib/scroll'
-import { prefersReduced, isDesktop, useDesktop, useReducedMotion } from '../lib/env'
+import { prefersReduced, isDesktop, useDesktop, useReducedMotion, useMobileMotion, MQ } from '../lib/env'
 import { openFilm, useOpenFilm } from '../lib/viewer'
 
 const film = (s: string) => personal.find((f) => f.slug === s)!
@@ -46,14 +46,26 @@ function Feeling() {
   const [gel, setGel] = useState(0)
   const desktop = useDesktop()
   const reduced = useReducedMotion()
+  const mobileMotion = useMobileMotion()
   const stRef = useRef<ScrollTrigger | null>(null)
   const pinned = desktop && !reduced
+  const scrolled = pinned || mobileMotion // GSAP drives the gels
+
+  // the gel run: background floods through each colour as its still fades up
+  const gelTimeline = (tl: gsap.core.Timeline) => {
+    const imgs = gsap.utils.toArray<HTMLElement>('.feel-still')
+    gelStills.forEach((g, i) => {
+      if (!i) return
+      tl.to('.feel-bg', { backgroundColor: g.color }, i - 1).to(imgs[i], { opacity: 1 }, i - 1)
+    })
+    return tl
+  }
 
   useEffect(() => {
-    if (!desktop || reduced) return
-    const ctx = gsap.context(() => {
-      const imgs = gsap.utils.toArray<HTMLElement>('.feel-still')
-      const n = gelStills.length - 1
+    const n = gelStills.length - 1
+    const mm = gsap.matchMedia(root)
+    // desktop: unchanged — pin the scene and scrub through the gels
+    mm.add(MQ.desktop, () => {
       const tl = gsap.timeline({
         defaults: { ease: 'none', duration: 1 },
         scrollTrigger: {
@@ -66,76 +78,106 @@ function Feeling() {
         },
       })
       stRef.current = tl.scrollTrigger ?? null
-      gelStills.forEach((g, i) => {
-        if (!i) return
-        tl.to('.feel-bg', { backgroundColor: g.color }, i - 1).to(imgs[i], { opacity: 1 }, i - 1)
+      gelTimeline(tl)
+    })
+    // phones & tablets: the frame sticks (CSS sticky, no JS pin) while the same gel run scrubs
+    mm.add(MQ.mobile, () => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'none', duration: 1 },
+        scrollTrigger: {
+          trigger: '.feel-track',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.3,
+          onUpdate: (st) => setGel(Math.round(st.progress * n)),
+        },
       })
-    }, root)
-    return () => ctx.revert()
-  }, [desktop, reduced])
+      stRef.current = tl.scrollTrigger ?? null
+      gelTimeline(tl)
+      gsap.fromTo(
+        '.feel-frame',
+        { scale: 0.88, opacity: 0.6 },
+        { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.feel-track', start: 'top 85%', end: 'top top', scrub: 0.3 } },
+      )
+    })
+    return () => {
+      stRef.current = null
+      mm.revert()
+    }
+  }, [])
 
   return (
-    <article ref={root} className="film film-feeling" aria-labelledby="t-feeling">
+    <article ref={root} className={`film film-feeling ${mobileMotion ? 'm-motion' : ''}`} aria-labelledby="t-feeling">
       <div className="feel-pin">
-        <div className="feel-bg" aria-hidden style={pinned ? undefined : { background: gelStills[gel].color }} />
-        <div className="feel-left">
-          <blockquote className="feel-quote">
-            <p>
-              <span>“To create</span> <span>a feeling,</span> <span>you must betray</span> <span>perfection.”</span>
-            </p>
-          </blockquote>
-        <div className="feel-gels">
-            <p className="feel-gel-now" aria-live="polite">
-              <span className="tc">Gel {gel + 1}/{gelStills.length}</span> {gelStills[gel].name}
-            </p>
-            <ol>
+        <div className="feel-bg" aria-hidden style={scrolled ? undefined : { background: gelStills[gel].color }} />
+        <div className="feel-track">
+          <div className="feel-stage">
+            <div className="feel-left">
+              <blockquote className="feel-quote">
+                <p>
+                  <span>“To create</span> <span>a feeling,</span> <span>you must betray</span> <span>perfection.”</span>
+                </p>
+              </blockquote>
+              <div className="feel-gels">
+                <p className="feel-gel-now" aria-live="polite">
+                  <span className="tc">
+                    Gel {gel + 1}/{gelStills.length}
+                  </span>{' '}
+                  {gelStills[gel].name}
+                </p>
+                <ol>
+                  {gelStills.map((g, i) => (
+                    <li key={g.name}>
+                      <button
+                        type="button"
+                        style={{ background: g.color }}
+                        className={i === gel ? 'is-on' : ''}
+                        aria-label={`Show the ${g.name.toLowerCase()} frame`}
+                        aria-pressed={i === gel}
+                        onClick={() => {
+                          const st = stRef.current
+                          if (scrolled && st) {
+                            const y = st.start + ((st.end - st.start) * i) / (gelStills.length - 1)
+                            scrollToY(y + 2)
+                          } else setGel(i)
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="feel-frame"
+              onClick={() => openFilm(f.slug)}
+              aria-label={`Play ${f.title}`}
+              data-cursor="play"
+              data-cursor-label="Play"
+            >
               {gelStills.map((g, i) => (
-                <li key={g.name}>
-                  <button
-                    type="button"
-                    style={{ background: g.color }}
-                    className={i === gel ? 'is-on' : ''}
-                    aria-label={`Show the ${g.name.toLowerCase()} frame`}
-                    aria-pressed={i === gel}
-                    onClick={() => {
-                      const st = stRef.current
-                      if (pinned && st) {
-                        const y = st.start + ((st.end - st.start) * i) / (gelStills.length - 1)
-                        scrollToY(y + 2)
-                      } else setGel(i)
-                    }}
-                  />
-                </li>
+                <img
+                  key={g.src}
+                  src={g.src}
+                  alt=""
+                  className="feel-still"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ opacity: scrolled ? (i === 0 ? 1 : 0) : i === gel ? 1 : 0 }}
+                />
               ))}
-            </ol>
+              <span className="vf" aria-hidden>
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="tap-hint" aria-hidden>
+                Tap to play
+              </span>
+            </button>
           </div>
         </div>
-        <button
-          type="button"
-          className="feel-frame"
-          onClick={() => openFilm(f.slug)}
-          aria-label={`Play ${f.title}`}
-          data-cursor="play"
-          data-cursor-label="Play"
-        >
-          {gelStills.map((g, i) => (
-            <img
-              key={g.src}
-              src={g.src}
-              alt=""
-              className="feel-still"
-              loading="lazy"
-              decoding="async"
-              style={{ opacity: pinned ? (i === 0 ? 1 : 0) : i === gel ? 1 : 0 }}
-            />
-          ))}
-          <span className="vf" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-        </button>
         <div className="feel-meta" id="t-feeling">
           <Meta f={f} />
         </div>
@@ -153,6 +195,39 @@ function Loop() {
   const track = useRef<HTMLDivElement>(null)
   const desktop = useDesktop()
   const reduced = useReducedMotion()
+  const mobileMotion = useMobileMotion()
+  const [frame, setFrame] = useState(0)
+  const [swiped, setSwiped] = useState(false)
+  const bar = useRef<HTMLSpanElement>(null)
+
+  // phones: frames deal in from the right as the strip arrives
+  useEffect(() => {
+    const mm = gsap.matchMedia(root)
+    mm.add(MQ.mobile, () => {
+      gsap.from('.loop-frame, .loop-end', {
+        x: 70,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'expo.out',
+        stagger: 0.07,
+        scrollTrigger: { trigger: '.loop-track', start: 'top 85%', once: true },
+      })
+    })
+    return () => mm.revert()
+  }, [])
+
+  // native swipe drives the frame counter and progress bar
+  const onTrackScroll = () => {
+    const el = track.current
+    if (!el || desktop) return
+    const max = el.scrollWidth - el.clientWidth
+    const p = max > 0 ? el.scrollLeft / max : 0
+    if (bar.current) bar.current.style.transform = `scaleX(${Math.max(0.02, p)})`
+    const first = el.querySelector<HTMLElement>('.loop-frame')
+    const step = first ? first.offsetWidth + 14 : 1
+    setFrame(Math.min(loopFrames.length - 1, Math.round(el.scrollLeft / step)))
+    if (!swiped && el.scrollLeft > 20) setSwiped(true)
+  }
 
   useEffect(() => {
     if (!desktop || reduced) return
@@ -196,9 +271,14 @@ function Loop() {
             if (e.key === 'ArrowRight') go(1)
             if (e.key === 'ArrowLeft') go(-1)
           }}
+          onScroll={onTrackScroll}
         >
           {loopFrames.map((src, i) => (
-            <figure key={src} className="loop-frame">
+            <figure
+              key={src}
+              className="loop-frame"
+              onClick={desktop ? undefined : () => openFilm(f.slug, loopTimes[i])}
+            >
               <img src={src} alt="" loading="lazy" decoding="async" />
               <figcaption className="tc">
                 <span>{String(i + 1).padStart(2, '0')}</span>
@@ -223,6 +303,19 @@ function Loop() {
             </span>
           </button>
         </div>
+        {!desktop && (
+          <div className="loop-meter" aria-live="polite">
+            <span className="tc">
+              {String(frame + 1).padStart(2, '0')} / {loopFrames.length}
+            </span>
+            <span className="loop-meter-bar" aria-hidden>
+              <span ref={bar} />
+            </span>
+            <span className={`loop-hint ${swiped ? 'is-gone' : ''}`}>
+              {mobileMotion ? 'Swipe, then tap a frame to play from there' : 'Tap a frame to play from there'}
+            </span>
+          </div>
+        )}
         {(!desktop || reduced) && (
           <div className="loop-nav">
             <button type="button" onClick={() => go(-1)} aria-label="Previous frames">
@@ -244,7 +337,53 @@ function Idea() {
   const root = useRef<HTMLElement>(null)
   const desktop = useDesktop()
   const reduced = useReducedMotion()
+  const mobileMotion = useMobileMotion()
   const open = useOpenFilm()
+
+  // phones & tablets: the title cards are CSS-sticky — "The process" slides up over
+  // "The idea" like the cut in the film; these tweens add the motion around that.
+  useEffect(() => {
+    const mm = gsap.matchMedia(root)
+    mm.add(MQ.mobile, () => {
+      gsap.fromTo(
+        '.idea-card--1 .ch-title, .idea-card--1 .ch-sub',
+        { scale: 1, opacity: 1 },
+        {
+          scale: 0.84,
+          opacity: 0.25,
+          ease: 'none',
+          scrollTrigger: { trigger: '.idea-card--2', start: 'top bottom', end: 'top top', scrub: 0.3 },
+        },
+      )
+      gsap.fromTo(
+        '.idea-card--2 .ch-title',
+        { yPercent: 35, textShadow: '0em 0em 0 #b4170f' },
+        {
+          yPercent: 0,
+          textShadow: '0.035em 0.035em 0 #b4170f',
+          ease: 'none',
+          scrollTrigger: { trigger: '.idea-card--2', start: 'top bottom', end: 'top 20%', scrub: 0.3 },
+        },
+      )
+      gsap.fromTo(
+        '.idea-frame',
+        { scale: 1.1 },
+        { scale: 1, ease: 'none', scrollTrigger: { trigger: '.idea-stage', start: 'top bottom', end: 'center center', scrub: 0.3 } },
+      )
+      gsap.fromTo(
+        '.idea-close span',
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: '.idea-close', start: 'top 85%', once: true },
+        },
+      )
+    })
+    return () => mm.revert()
+  }, [])
 
   useEffect(() => {
     if (!desktop || reduced) return
@@ -267,7 +406,11 @@ function Idea() {
   }, [desktop, reduced])
 
   return (
-    <article ref={root} className={`film film-idea ${desktop && !reduced ? "" : "static"}`} aria-labelledby="t-idea">
+    <article
+      ref={root}
+      className={`film film-idea ${desktop && !reduced ? '' : 'static'} ${mobileMotion ? 'm-motion' : ''}`}
+      aria-labelledby="t-idea"
+    >
       <div className="idea-pin">
         <div className="idea-bg" aria-hidden />
         <div className="idea-stage">
@@ -302,12 +445,14 @@ function Idea() {
             <Meta f={f} align="right" />
           </div>
         </div>
-        <div className="idea-card idea-card--1" aria-hidden>
-          <p className="ch-title">The idea</p>
-          <p className="ch-sub">“a mistake”</p>
-        </div>
-        <div className="idea-card idea-card--2" aria-hidden>
-          <p className="ch-title ch-title--split">The process</p>
+        <div className="idea-cards">
+          <div className="idea-card idea-card--1" aria-hidden>
+            <p className="ch-title">The idea</p>
+            <p className="ch-sub">“a mistake”</p>
+          </div>
+          <div className="idea-card idea-card--2" aria-hidden>
+            <p className="ch-title ch-title--split">The process</p>
+          </div>
         </div>
       </div>
     </article>

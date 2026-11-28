@@ -173,8 +173,9 @@ export const elsewhere = {
 export const links = {
   instagram: 'https://www.instagram.com/vikram_ar0ra/',
   handle: '@vikram_ar0ra',
-  // Add an address here and it appears in the contact section.
-  email: '',
+  // PLACEHOLDER — replace with Vikram's real address before publishing.
+  // Used in the contact section and the footer (as a mailto: link).
+  email: 'your-email@example.com',
 }
 
 export const theIdeaShots = [0, 4.383, 8.233, 9.233, 15.0, 17.033, 20.05, 24.283, 27.883, 28.75, 29.35, 29.9, 30.733, 34.333, 43.5]
@@ -205,7 +206,6 @@ export const tools = [
 export const credits: { role: string; name: string; note?: string }[] = [
   { role: 'President', name: 'Affinity', note: 'my college’s music society' },
   { role: 'Previously led', name: 'Western Choir' },
-  { role: 'Indian choir', name: 'षड्ज', note: 'founded in 2024; first runner-up at Anugoonj 2025; took part in MAMC' },
   { role: 'Studying', name: 'B.Tech, Information Technology', note: '2023–2027' },
   { role: 'Once ran', name: 'Brinker.in', note: 'a Shopify store for plushies — sourcing, social, Meta ads' },
 ]

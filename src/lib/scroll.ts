@@ -4,6 +4,9 @@ import Lenis from 'lenis'
 import { prefersReduced } from './env'
 
 gsap.registerPlugin(ScrollTrigger)
+// Mobile browsers resize the viewport when the address bar shows/hides; recalculating
+// every trigger then makes scenes jump mid-scroll. Width changes still refresh.
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 let lenis: Lenis | null = null
 

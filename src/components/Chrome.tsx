@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { scrollToEl, lockScroll } from '../lib/scroll'
-import { tc } from '../lib/env'
+import { tc, useDesktop } from '../lib/env'
 import SoundToggle from './SoundToggle'
 
 export const sections = [
@@ -8,7 +8,7 @@ export const sections = [
   { id: 'films', label: 'Films' },
   { id: 'approach', label: 'How I cut' },
   { id: 'sound', label: 'Sound' },
-  { id: 'for-others', label: 'For others' },
+  { id: 'for-others', label: 'Work for others' },
   { id: 'tools', label: 'Tools' },
   { id: 'beyond', label: 'Beyond the frame' },
   { id: 'contact', label: 'Contact' },
@@ -76,6 +76,13 @@ export function TopBar() {
     return () => clearInterval(id)
   }, [])
 
+  // the mobile timeline bar opens the menu
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener('va:menu', onOpen)
+    return () => window.removeEventListener('va:menu', onOpen)
+  }, [])
+
   useEffect(() => {
     lockScroll(open)
     if (!open) return
@@ -137,6 +144,7 @@ export function TopBar() {
 export function TimelineNav() {
   const head = useRef<HTMLSpanElement>(null)
   const pct = useRef<HTMLDivElement>(null)
+  const desktop = useDesktop()
   const { active, spans } = useActiveSection((p) => {
     if (head.current) head.current.style.left = `${p * 100}%`
     if (pct.current) pct.current.textContent = `V1 ${String(Math.round(p * 100)).padStart(3, '0')}`
@@ -155,13 +163,14 @@ export function TimelineNav() {
         <i className="rec" /> <span ref={clock}>00:00:00:00</span>
       </div>
       <div className="timeline-track">
-        <ol>
+        <ol aria-hidden={desktop ? undefined : true}>
           {sections.map((s, i) => (
             <li key={s.id} style={{ flexGrow: Math.max(spans[i] ?? 1, 0.04) }}>
               <button
                 type="button"
                 className={i === active ? 'is-active' : ''}
                 aria-current={i === active ? 'true' : undefined}
+                tabIndex={desktop ? 0 : -1}
                 onClick={() => go(s.id)}
               >
                 {s.label}
@@ -174,6 +183,10 @@ export function TimelineNav() {
       <div ref={pct} className="timeline-tc tc timeline-pct" aria-hidden>
         V1 000
       </div>
+      {/* phones: the current scene doubles as the menu button */}
+      <button type="button" className="timeline-now" onClick={() => window.dispatchEvent(new Event('va:menu'))}>
+        <span className="tc">Sc {String(active + 1).padStart(2, '0')}</span> {sections[active].label}
+      </button>
     </nav>
   )
 }

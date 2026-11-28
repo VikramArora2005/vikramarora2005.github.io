@@ -13,10 +13,29 @@ function mq(query: string) {
 const reduced = mq('(prefers-reduced-motion: reduce)')
 const finePointer = mq('(hover: hover) and (pointer: fine)')
 const desktop = mq('(min-width: 1024px)')
+const touch = mq('(hover: none), (pointer: coarse)')
+const narrow = mq('(max-width: 767px)')
 
 export const useReducedMotion = () => useSyncExternalStore(reduced.subscribe, reduced.get, () => false)
 export const useFinePointer = () => useSyncExternalStore(finePointer.subscribe, finePointer.get, () => false)
 export const useDesktop = () => useSyncExternalStore(desktop.subscribe, desktop.get, () => true)
+/** Touch-first device (phones, tablets) — detected by input type, not width. */
+export const useTouch = () => useSyncExternalStore(touch.subscribe, touch.get, () => false)
+/** Below the desktop breakpoint with motion allowed: the mobile animation set runs. */
+export const useMobileMotion = () => !useDesktop() && !useReducedMotion()
+export const isTouch = () => touch.get()
+/** Phone-width layout. */
+export const useNarrow = () => useSyncExternalStore(narrow.subscribe, narrow.get, () => false)
+
+/** Media queries for gsap.matchMedia — desktop timelines and mobile timelines never overlap. */
+export const MQ = {
+  desktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+  mobile: '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+}
+
+/** Visitor asked the browser to save data: show posters, don't autoplay. */
+export const saveData = () =>
+  !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
 
 export const prefersReduced = () => reduced.get()
 export const isDesktop = () => desktop.get()

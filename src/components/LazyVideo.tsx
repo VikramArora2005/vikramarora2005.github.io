@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { registerAudible } from '../lib/sound'
-import { useReducedMotion } from '../lib/env'
+import { useReducedMotion, saveData } from '../lib/env'
 
 interface Props {
   src: string
@@ -31,7 +31,9 @@ const LazyVideo = forwardRef<HTMLVideoElement, Props>(function LazyVideo(
   useEffect(() => {
     const v = el.current
     if (!v) return
-    const nearObs = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '80% 0px 80% 0px' })
+    // phones load less ahead of the viewport to save bandwidth
+    const margin = window.innerWidth < 1024 ? '40% 0px 40% 0px' : '80% 0px 80% 0px'
+    const nearObs = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: margin })
     const visObs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting && e.intersectionRatio > 0.2), {
       threshold: [0, 0.2, 0.5],
     })
@@ -52,7 +54,7 @@ const LazyVideo = forwardRef<HTMLVideoElement, Props>(function LazyVideo(
   useEffect(() => {
     const v = el.current
     if (!v || !near) return
-    const shouldPlay = autoPlay && visible && !hold && !reduced
+    const shouldPlay = autoPlay && visible && !hold && !reduced && !saveData()
     if (shouldPlay) {
       const p = v.play()
       if (p) p.catch(() => {})

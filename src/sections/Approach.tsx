@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import media from '../data/media.json'
 import { gsap, scrollToY, ScrollTrigger } from '../lib/scroll'
-import { useDesktop, useReducedMotion } from '../lib/env'
+import { useDesktop, useReducedMotion, useMobileMotion, MQ } from '../lib/env'
 
 const WORDS = ['A', 'cut', 'is', 'a', 'decision', 'about', 'time.']
 // relative clip lengths on the demo timeline, and type sizes once cut
@@ -39,7 +39,30 @@ export default function Approach() {
   const desktop = useDesktop()
   const reduced = useReducedMotion()
   const pinned = desktop && !reduced
+  const mobileMotion = useMobileMotion()
   const stRef = useRef<ScrollTrigger | null>(null)
+
+  // phones & tablets: the viewer is CSS-sticky inside a tall runway; scroll scrubs the passes
+  useEffect(() => {
+    const mm = gsap.matchMedia(root)
+    mm.add(MQ.mobile, () => {
+      const st = ScrollTrigger.create({
+        trigger: '.passes',
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: (self) => setPass(Math.min(3, Math.floor(self.progress * 4.0001))),
+      })
+      stRef.current = st
+      gsap.from('.pass-viewer', {
+        y: 40,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.passes', start: 'top 75%', once: true },
+      })
+    })
+    return () => mm.revert()
+  }, [])
 
   useEffect(() => {
     if (!pinned) return
@@ -69,7 +92,8 @@ export default function Approach() {
 
   return (
     <section id="approach" ref={root} className="approach" aria-labelledby="approach-title">
-      <div className="passes" data-pass={pass}>
+      <div className={`passes ${mobileMotion ? 'm-motion' : ''}`} data-pass={pass}>
+        <div className="passes-inner">
         <header className="passes-head">
           <h2 id="approach-title" className="section-title">
             How I cut
@@ -137,7 +161,7 @@ export default function Approach() {
                   className={pass === i ? 'is-on' : ''}
                   onClick={() => {
                     const st = stRef.current
-                    if (pinned && st) scrollToY(st.start + ((st.end - st.start) * (i + 0.5)) / 4)
+                    if ((pinned || mobileMotion) && st) scrollToY(st.start + ((st.end - st.start) * (i + 0.5)) / 4)
                     else setPass(i)
                   }}
                 >
@@ -169,6 +193,7 @@ export default function Approach() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
 

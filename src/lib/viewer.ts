@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react'
 import { allFilms } from '../content'
 
 let current: string | null = null
+let startAt = 0
+export const getStartAt = () => startAt
 let returnFocus: HTMLElement | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
@@ -27,8 +29,9 @@ export function initViewer() {
   if (current) emit()
 }
 
-export function openFilm(slug: string) {
+export function openFilm(slug: string, at = 0) {
   returnFocus = document.activeElement as HTMLElement | null
+  startAt = at
   current = slug
   try {
     history.replaceState(null, '', `#film-${slug}`)

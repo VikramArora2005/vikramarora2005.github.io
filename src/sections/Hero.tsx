@@ -4,7 +4,7 @@ import SoundToggle from '../components/SoundToggle'
 import { personal } from '../content'
 import { gsap, ScrollTrigger } from '../lib/scroll'
 import { readBands, useSound } from '../lib/sound'
-import { prefersReduced, tc, isDesktop, isFine } from '../lib/env'
+import { prefersReduced, tc, isDesktop, isFine, MQ } from '../lib/env'
 import { openFilm, useOpenFilm } from '../lib/viewer'
 
 const NAME = 'VIKRAM ARORA'
@@ -179,6 +179,35 @@ export default function Hero({ ready }: { ready: boolean }) {
     }
   }, [ready])
 
+  // Phones & tablets: the same exit, without pinning — the frame pushes in toward the
+  // viewer while the name scatters, scrubbed to the scroll as the hero leaves.
+  useEffect(() => {
+    if (!ready) return
+    const mm = gsap.matchMedia(root)
+    mm.add(MQ.mobile, () => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'none', immediateRender: false },
+        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom 10%', scrub: 0.4 },
+      })
+      tl.fromTo('.hero-panel--c .hero-panel-frame', { scale: 1, yPercent: 0 }, { scale: 1.16, yPercent: -5 }, 0)
+        .fromTo(
+          '.ltr',
+          { yPercent: 0, opacity: 1 },
+          {
+            yPercent: (i) => (i % 2 ? -1 : 1) * (45 + (i % 3) * 25),
+            opacity: 0,
+            ease: 'power1.in',
+            stagger: { each: 0.02, from: 'center' },
+          },
+          0,
+        )
+        .fromTo('.hero-panel-cap', { opacity: 1 }, { opacity: 0, duration: 0.3 }, 0)
+        .fromTo('.hero-panel--l', { xPercent: 0, opacity: 1 }, { xPercent: -45, opacity: 0, duration: 0.6 }, 0)
+        .fromTo('.hero-panel--r', { xPercent: 0, opacity: 1 }, { xPercent: 45, opacity: 0, duration: 0.6 }, 0)
+    })
+    return () => mm.revert()
+  }, [ready])
+
   // The name listens: each letter is one band of the live spectrum.
   useEffect(() => {
     const h = nameRef.current
@@ -248,17 +277,20 @@ export default function Hero({ ready }: { ready: boolean }) {
         ))}
         <div className="hero-name-wrap">
           <h1 id="hero-name" ref={nameRef} className="hero-name" aria-label="Vikram Arora">
-            {NAME.split('').map((ch, i) =>
-              ch === ' ' ? (
-                <span key={i} className="ltr ltr--space" aria-hidden>
-                  {' '}
-                </span>
-              ) : (
-                <span key={i} className="ltr" aria-hidden style={{ ['--w' as string]: 150 }}>
-                  <span className="ltr-i">{ch}</span>
-                </span>
-              ),
-            )}
+            {NAME.split(' ').map((word, w) => (
+              <span key={w} className="hero-word">
+                {w > 0 && (
+                  <span className="ltr ltr--space" aria-hidden>
+                    {' '}
+                  </span>
+                )}
+                {word.split('').map((ch, i) => (
+                  <span key={i} className="ltr" aria-hidden style={{ ['--w' as string]: 150 }}>
+                    <span className="ltr-i">{ch}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
           </h1>
         </div>
       </div>
