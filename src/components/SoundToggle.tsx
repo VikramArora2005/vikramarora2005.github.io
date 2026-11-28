@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { readBands, setSound, useSound } from '../lib/sound'
+import { scrollToEl } from '../lib/scroll'
 
 export function Meter({ bars = 4, className = '' }: { bars?: number; className?: string }) {
   const on = useSound()
@@ -36,7 +37,11 @@ export default function SoundToggle({ variant = 'bar' }: { variant?: 'bar' | 'he
       type="button"
       className={`sound-toggle sound-toggle--${variant}`}
       aria-pressed={on}
-      onClick={() => setSound(!on)}
+      onClick={() => {
+        setSound(!on)
+        // phones: this button sits below the name — bring the name back into view to see it listen
+        if (!on && variant === 'hero' && window.innerWidth < 1024 && window.scrollY > 40) scrollToEl('#top')
+      }}
       data-cursor="link"
     >
       <Meter />

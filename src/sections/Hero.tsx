@@ -232,6 +232,8 @@ export default function Hero({ ready }: { ready: boolean }) {
     if (isFine()) window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('resize', onResize)
     const reduced = prefersReduced()
+    // phones stack the name on two lines near the top bar, so they stretch a little less
+    const cap = window.innerWidth < 768 ? 1.55 : 1.95
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!visible) return
@@ -243,7 +245,8 @@ export default function Hero({ ready }: { ready: boolean }) {
           const flux = Math.max(0, out[i] - avg[i])
           avg[i] += (out[i] - avg[i]) * 0.08
           peak[i] = Math.max(peak[i] * 0.995, flux, 0.04)
-          s += Math.pow(flux / peak[i], 1.4) * 0.5 + out[i] * 0.14
+          // louder level (always visible) + a kick on each hit
+          s = Math.min(cap, s + out[i] * 0.55 + Math.pow(flux / peak[i], 1.3) * 0.6)
         }
         else if (!reduced) {
           const d = Math.abs(px - cx[i]) / (window.innerWidth * 0.12)

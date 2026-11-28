@@ -102,8 +102,8 @@ export function readBands(n: number, out: Float32Array) {
   }
   analyser.getByteFrequencyData(bins)
   // log-spaced, non-overlapping bands across ~ 90Hz..13kHz of the spectrum
-  const lo = 3
-  const hi = 170
+  const lo = 2
+  const hi = 110 // up to ~10 kHz so the right-hand letters get real energy too
   let prev = lo
   for (let i = 0; i < n; i++) {
     const a = prev
