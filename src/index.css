@@ -536,9 +536,6 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .contact-cta small { margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-variation-settings: normal; color: var(--ash); }
 .contact-cta:hover { background: var(--bone); color: var(--room); }
 .contact-cta:hover small { color: #5a4f45; }
-.contact-cta--mail { margin-top: 14px; padding: 16px 26px 16px 30px; border-color: rgba(238, 231, 221, 0.4); }
-.contact-cta--mail > span { font-size: clamp(20px, 2vw, 30px); }
-.contact-cta--mail small { text-transform: none; }
 .foot-links { display: inline-flex; gap: 22px; }
 .foot { margin-top: 16svh; padding: 24px 0 calc(var(--bar) + 24px); border-top: 1px solid rgba(238, 231, 221, 0.14); display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--ash); }
 .foot a, .foot button { text-decoration: underline; text-underline-offset: 3px; }

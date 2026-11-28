@@ -8,7 +8,7 @@ All words and project data live in `src/content.ts`.
 The live site is the built files on `main` (GitHub Pages deploys from `main` only).
 This branch holds the source with the refinements below; pushing it does not deploy anything.
 
-- Email added to the contact section and footer — **`links.email` is a placeholder** (`your-email@example.com`) until the real address is set.
+- Email added to the footer beside Instagram (`links.email`).
 - Menu / timeline label "For others" → "Work for others".
 - Beyond the frame: the Indian choir entry removed; Affinity and Western Choir kept.
 - Phones & tablets get their own animation set (via `gsap.matchMedia`), desktop unchanged:

@@ -173,9 +173,8 @@ export const elsewhere = {
 export const links = {
   instagram: 'https://www.instagram.com/vikram_ar0ra/',
   handle: '@vikram_ar0ra',
-  // PLACEHOLDER — replace with Vikram's real address before publishing.
-  // Used in the contact section and the footer (as a mailto: link).
-  email: 'your-email@example.com',
+  // Shown in the footer as a mailto: link, beside Instagram.
+  email: 'vikramarora2005@gmail.com',
 }
 
 export const theIdeaShots = [0, 4.383, 8.233, 9.233, 15.0, 17.033, 20.05, 24.283, 27.883, 28.75, 29.35, 29.9, 30.733, 34.333, 43.5]

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ArrowUpRight, Mail } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { links } from '../content'
 import { gsap, scrollToEl } from '../lib/scroll'
 import { prefersReduced, MQ } from '../lib/env'
@@ -58,7 +58,7 @@ export default function Contact() {
       <div className="contact-body">
         <p>
           I’m looking for teams who care about how things feel — studios, agencies, production houses, filmmakers.
-          Message me on Instagram or send an email — whichever suits you.
+          The quickest way to reach me is a message on Instagram.
         </p>
         <a className="contact-cta" href={links.instagram} target="_blank" rel="noreferrer" data-cursor="link">
           <span>
@@ -67,15 +67,6 @@ export default function Contact() {
           </span>
           <ArrowUpRight size={36} strokeWidth={1.6} aria-hidden />
         </a>
-        {links.email && (
-          <a className="contact-cta contact-cta--mail" href={`mailto:${links.email}`} data-cursor="link">
-            <span>
-              Or email me
-              <small>{links.email}</small>
-            </span>
-            <Mail size={26} strokeWidth={1.6} aria-hidden />
-          </a>
-        )}
       </div>
       <footer className="foot">
         <span>© {new Date().getFullYear()} Vikram Arora</span>
