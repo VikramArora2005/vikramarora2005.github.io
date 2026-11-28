@@ -22,7 +22,7 @@
   --sheet: #eef0f3;
   --biro: #2b35a8;
   --pad: clamp(16px, 4vw, 64px);
-  --bar: 34px;
+  --bar: 44px;
   --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
   color-scheme: dark;
 }
@@ -169,18 +169,18 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 /* ---------- timeline nav ---------- */
 .timeline {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 58; height: var(--bar); display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 82px; align-items: stretch;
+  grid-template-columns: 168px minmax(0, 1fr) 92px; align-items: stretch;
   background: rgba(13, 10, 8, 0.94); border-top: 1px solid rgba(238, 231, 221, 0.12);
 }
-.timeline-tc { display: flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--bone); }
+.timeline-tc { display: flex; align-items: center; gap: 9px; padding: 0 16px; color: var(--bone); font-size: 13px; }
 .timeline-pct { justify-content: flex-end; color: var(--ash); }
-.rec { width: 7px; height: 7px; border-radius: 50%; background: var(--hot); animation: rec 1.6s steps(1) infinite; }
+.rec { width: 8px; height: 8px; border-radius: 50%; background: var(--hot); animation: rec 1.6s steps(1) infinite; }
 @keyframes rec { 50% { opacity: 0.25; } }
 .timeline-track { position: relative; border-left: 1px solid rgba(238, 231, 221, 0.12); border-right: 1px solid rgba(238, 231, 221, 0.12); }
-.timeline-track ol { list-style: none; margin: 0; padding: 4px 0; display: flex; height: 100%; gap: 2px; }
+.timeline-track ol { list-style: none; margin: 0; padding: 6px 0; display: flex; height: 100%; gap: 2px; }
 .timeline-track li { flex-basis: 0; display: flex; }
 .timeline-track button {
-  flex: 1; text-align: left; padding: 0 8px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1; text-align: left; padding: 0 10px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: rgba(61, 58, 158, 0.38); color: rgba(238, 231, 221, 0.75); border-radius: 2px; font-variation-settings: 'wdth' 85, 'wght' 560;
   transition: background 0.25s;
 }
@@ -579,7 +579,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1023px) {
-  :root { --bar: 32px; }
+  :root { --bar: 40px; }
   .topbar { grid-template-columns: 1fr auto; }
   .topbar-scene { display: none; }
   .menu-btn { display: inline-flex; }
@@ -674,15 +674,15 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     height: calc(var(--bar) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .timeline-tc { padding: 0 10px; font-size: 11px; }
+  .timeline-tc { padding: 0 12px; font-size: 12px; }
   .timeline-pct { display: none; }
-  .timeline-track ol { pointer-events: none; padding: 9px 0; gap: 2px; }
+  .timeline-track ol { pointer-events: none; padding: 11px 0; gap: 2px; }
   .timeline-track button { font-size: 0; padding: 0; }
   .timeline-now {
-    display: flex !important; align-items: center; gap: 6px; padding: 0 12px; min-width: 44px; font-size: 12px; white-space: nowrap;
+    display: flex !important; align-items: center; gap: 6px; padding: 0 14px; min-width: 44px; font-size: 13px; white-space: nowrap;
     font-variation-settings: 'wdth' 85, 'wght' 620; color: var(--bone); background: rgba(238, 231, 221, 0.06);
   }
-  .timeline-now .tc { color: var(--hot); font-size: 11px; }
+  .timeline-now .tc { color: var(--hot); font-size: 12px; }
   .menu { padding-bottom: calc(var(--bar) + 30px); }
 
   .tap-hint {
