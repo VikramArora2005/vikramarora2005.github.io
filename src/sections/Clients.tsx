@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
-import { clientWork, elsewhere } from '../content'
+import { clientWork } from '../content'
 import { openFilm } from '../lib/viewer'
 import { useFinePointer, useReducedMotion, useTouch, saveData } from '../lib/env'
 
@@ -108,19 +107,6 @@ export default function Clients() {
             </button>
           </li>
         ))}
-        <li>
-          <a className="client-row client-row--ext" href={elsewhere.href} target="_blank" rel="noreferrer" data-cursor="link">
-            <span className="client-thumb client-thumb--ext" aria-hidden>
-              <ArrowUpRight size={20} />
-            </span>
-            <span className="client-name">{elsewhere.title}</span>
-            <span className="client-title">{elsewhere.kind}</span>
-            <span className="client-role">Watch on Google Drive</span>
-            <span className="client-spec tc">
-              <ArrowUpRight size={16} aria-label="Opens in a new tab" />
-            </span>
-          </a>
-        </li>
       </ul>
 
       {fine && (

@@ -87,6 +87,21 @@ export const personal: Film[] = [
 
 export const clientWork: Film[] = [
   {
+    slug: 'openart-vibe-directing',
+    client: 'OpenArt',
+    title: 'Vibe Directing',
+    kind: 'Sponsored creator ad',
+    role: 'Edit, kinetic captions, motion graphics, sound',
+    runtime: '0:46',
+    format: '9:16',
+    fps: 30,
+    blurb:
+      'A creator spot for OpenArt’s voice-driven video tool: word-by-word captions, split-screen inserts of the product and its anime-style results, cut to the presenter’s rhythm.',
+    src: m('full/openart-vibe-directing.mp4'),
+    poster: m('poster/openart-vibe-directing.webp'),
+    hover: m('loop/openart-vibe-directing-hover.mp4'),
+  },
+  {
     slug: 'rawbuzz-8-seconds',
     client: 'RawBuzz',
     title: '8 Seconds',
